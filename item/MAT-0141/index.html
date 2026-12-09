@@ -633,4 +633,83 @@
     iniciar();
   }
 
+})();</script><script>/* ==========================================
+   MATERIAL — MIRLA
+   ORDEN ALEATORIO POR VISITA
+   24 LIBROS POR PÁGINA
+   ========================================== */
+
+(function () {
+  "use strict";
+
+  const CLAVE = "MIRLA_COLLECTION_DATA";
+
+  let datos = window[CLAVE];
+  let aleatorizado = false;
+
+  function mezclarColeccion(coleccion) {
+
+    if (
+      aleatorizado ||
+      !coleccion ||
+      !Array.isArray(coleccion.items)
+    ) {
+      return;
+    }
+
+    const libros = coleccion.items;
+
+    /* Fisher-Yates:
+       mezcla todos los registros una sola vez */
+
+    for (let i = libros.length - 1; i > 0; i--) {
+
+      const j = Math.floor(
+        Math.random() * (i + 1)
+      );
+
+      [libros[i], libros[j]] = [
+        libros[j], libros[i]
+      ];
+    }
+
+    aleatorizado = true;
+  }
+
+  /* Interceptar la carga de datos de Mirla
+     antes de construir la cuadrícula */
+
+  const descriptor = Object.getOwnPropertyDescriptor(
+    window,
+    CLAVE
+  );
+
+  if (descriptor && !descriptor.configurable) {
+    console.warn(
+      "MATERIAL: no se pudo preparar la aleatorización."
+    );
+    return;
+  }
+
+  Object.defineProperty(window, CLAVE, {
+
+    configurable: true,
+    enumerable: true,
+
+    get: function () {
+      return datos;
+    },
+
+    set: function (nuevosDatos) {
+      datos = nuevosDatos;
+      aleatorizado = false;
+      mezclarColeccion(datos);
+    }
+
+  });
+
+  /* También contempla datos cargados previamente */
+
+  mezclarColeccion(datos);
+
 })();</script></body></html>
